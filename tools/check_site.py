@@ -38,6 +38,8 @@ dupes = {i for i in p.ids if p.ids.count(i) > 1}
 if dupes: problems.append('duplicate ids: %s' % dupes)
 for href in re.findall(r'href="#([^"]+)"', page):
     if href not in p.ids: problems.append('anchor #%s has no target' % href)
+for href in re.findall(r'https://adi-debug-source\.github\.io/Immaculate/#([^")\s]+)', readme):
+    if href not in p.ids: problems.append('README links to #%s, which the page lacks' % href)
 for ref in re.findall(r'(?:aria-controls|aria-labelledby|data-for)="([^"]+)"', page):
     if ref not in p.ids: problems.append('id reference %s has no target' % ref)
 
@@ -45,11 +47,23 @@ used = set()
 for r in p.refs:
     if r.startswith(('http://', 'https://', '#', 'mailto:')) or r.startswith('data:'): continue
     used.add(os.path.normpath(r))
-# files the script builds at run time: media/shots/accent_<shade> and font_<font>
+# the fonts the stylesheet names
+used |= {os.path.normpath(u) for u in re.findall(r'url\("([^"]+)"\)', page)}
+# files the script builds at run time, named as its file() and fitting() name them:
+# a stage's picture is <stem> in Lavender and <stem>_<shade> in the other accents,
+# at 2200 and phone; the main screen and The Sensible One are accent_<shade>;
+# any other font is font_<font>, at 1440 and phone.
+def worn(stem, shade): return stem if shade == 'lavender' else '%s_%s' % (stem, shade)
+built = set()
 for shade in re.findall(r'data-shade="([a-z]+)"', page):
-    used |= {'media/shots/accent_%s_%s.webp' % (shade, w) for w in ('1100', '1440', '2200', 'phone')}
-for font in re.findall(r'data-font="([a-z]+)"', page):
-    if font != 'sensible': used |= {'media/shots/font_%s_%s.webp' % (font, w) for w in ('1100', '1440', '2200', 'phone')}
+    for stem in set(re.findall(r'data-f="([a-z0-9_]+)"', page)):
+        name = 'accent_' + shade if stem == 'main' else worn(stem, shade)
+        built |= {'media/shots/%s_%s.webp' % (name, w) for w in ('2200', 'phone')}
+    for font in re.findall(r'data-font="([a-z]+)"', page):
+        name = 'accent_' + shade if font == 'sensible' else worn('font_' + font, shade)
+        built |= {'media/shots/%s_%s.webp' % (name, w) for w in ('1440', 'phone')}
+print('names the script can build', len(built))
+used |= built
 used |= {os.path.normpath(u) for u in re.findall(r'https://adi-debug-source\.github\.io/Immaculate/([^"#]+)', page)}
 for r in re.findall(r'(?:src|href)="(docs/[^"#]+)"|\]\((docs/[^)#]+)\)', readme):
     r = r[0] or r[1]
@@ -64,6 +78,8 @@ for base, _, files in os.walk(os.path.join(DOCS, 'media')):
 for name, text in (('index.html', page), ('README.md', readme)):
     for ch in '\u2013\u2014':
         if ch in text: problems.append('%s has U+%04X' % (name, ord(ch)))
+    # The page may say there is no download; it may not offer one.
+    for said in ('Can I download it yet?', 'There is no download yet.'): text = text.replace(said, '')
     for word in re.findall(r'\b(download|install now|get it|buy|price|free trial)\b', text, re.I):
         problems.append('%s says %r' % (name, word))
 # outside requests: only <a href> and the three meta tags may hold an absolute URL
