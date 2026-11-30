@@ -250,7 +250,9 @@ footer .count { margin-top: 8px; }
   .drive .say { min-height: 4.05em; }
   .rail { gap: 4px; }
   .rail li { font-size: 12.5px; padding: 4px 8px; }
-  .act { gap: 12px 10px; }
+  /* On a narrow phone the two buttons may not share a row, so here they are free to wrap. */
+  .act { display: flex; flex-wrap: wrap; gap: 12px 10px; }
+  .act .small { flex-basis: 100%; }
   .act .btn { padding: 13px 18px; font-size: 16px; }
   pre { font-size: 12px; padding: 16px; }
 }
@@ -695,14 +697,15 @@ fonts.forEach(b => b.addEventListener("click", () => {
   fitting();
 }));
 
-// The film. Nothing starts it but a press: the page's own button or the disc on the poster, and
-// then it plays with its sound and the player's own controls are there too.
+// The film. Nothing starts it but a press: the page's own button or the disc on the poster. Then
+// it plays with its sound, and the disc gives way for good to the player's own controls, which
+// would sit under it on a phone.
 const film = document.querySelector(".screen video"), disc = document.querySelector(".play");
 film.controls = false;
-const filmSync = () => { disc.hidden = !film.paused && !film.ended; };
-const filmPlay = () => { film.controls = true; film.play().catch(filmSync); };
-["play", "pause", "ended"].forEach(n => film.addEventListener(n, filmSync));
-disc.onclick = filmPlay;
+disc.hidden = false;
+const filmPlay = () => { film.controls = true; disc.hidden = true; film.play().catch(() => {}); };
+// The disc goes when pressed, so the keyboard's place moves to the player.
+disc.onclick = () => { filmPlay(); film.focus({ preventScroll: true }); };
 // Scrolled out of sight while it plays, the film waits, and carries on from the same place once
 // it is back. A film someone paused themselves stays paused: away is true only while the page
 // is the one holding it.
@@ -711,11 +714,11 @@ const filmSeen = () => {
   const r = film.getBoundingClientRect();
   return (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
 };
-const filmApart = () => document.pictureInPictureElement === film || film.webkitPresentationMode === "picture-in-picture";
+const filmApart = () => document.pictureInPictureElement === film || document.fullscreenElement === film || film.webkitDisplayingFullscreen || film.webkitPresentationMode === "picture-in-picture";
 const filmWatch = () => {
   due = false;
   const part = filmSeen();
-  if (away && part >= 0.5) { away = false; film.play().catch(filmSync); }
+  if (away && part >= 0.5) { away = false; film.play().catch(() => {}); }
   else if (!away && !film.paused && !film.ended && part < 0.35 && Date.now() > settle && !filmApart()) { away = true; film.pause(); }
 };
 const filmSoon = () => { if (!due) { due = true; requestAnimationFrame(filmWatch); } };
@@ -727,10 +730,10 @@ document.querySelector(".watch").addEventListener("click", e => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // The page is on its way to the film, so a film still mostly out of sight is not made to wait.
   settle = Date.now() + 1500;
+  setTimeout(filmSoon, 1600);
   document.getElementById("film").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
   if (film.paused || film.ended) filmPlay();
 });
-filmSync();
 
 // The visit count. GoatCounter's script, served from this site, counts the visit, unless this
 // browser holds the flag "Don't count me" sets. The figure is read from GoatCounter's own counter,
