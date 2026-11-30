@@ -88,10 +88,15 @@ p { text-wrap: pretty; }
 .btn { display: inline-block; padding: 14px 26px; border-radius: 999px; border: 0; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 18px; text-decoration: none; }
 .btn:hover { background: #2b2438; }
 .top .btn { padding: 9px 18px; font-size: 16px; }
+/* A button that does something on this page wears the press colour; one that leaves it is drawn in line. */
+.btn.press { color: var(--citron); }
+.btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.line:hover { background: rgba(21, 17, 29, 0.08); }
 
 .hero h1 { margin-top: clamp(8px, 1.5vw, 20px); }
 .under { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 48px; margin-top: clamp(18px, 2vw, 26px); }
-.act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.act { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 12px 14px; }
+.act .small { grid-column: 1 / -1; }
 
 /* A stage: real captures stacked, one shown; hot areas sit on the app's own buttons. */
 .stage { margin: 0; }
@@ -126,12 +131,22 @@ p { text-wrap: pretty; }
 .rail li.done { box-shadow: inset 0 0 0 2px var(--ink); }
 .rail li.on { background: var(--ink); color: var(--field); box-shadow: none; }
 
-/* The hero's stage laps over into the ink sheet below, and its note lands on the ink. */
-.hero .stage { margin-top: clamp(26px, 2.8vw, 38px); margin-bottom: calc(-1 * var(--over)); position: relative; z-index: 2; }
-.hero .bar { padding-bottom: 16px; }
-.hero .win { box-shadow: 0 0 0 2px var(--ink), 0 34px 60px -22px rgba(21, 17, 29, 0.7); }
-.note { margin-top: 12px; color: var(--pale); opacity: 0.85; }
+/* The film is the hero's picture. Its screen laps over into the sheet below, and its note lands there. */
+.film { margin: clamp(26px, 2.8vw, 38px) 0 calc(-1 * var(--over)); position: relative; z-index: 2; }
+.drive .bar { padding-bottom: 16px; }
+.screen { aspect-ratio: 16 / 9; background: #08070c; box-shadow: 0 0 0 2px var(--ink), 0 34px 60px -22px rgba(21, 17, 29, 0.7); }
+.screen video { width: 100%; height: 100%; object-fit: cover; }
+/* The disc sits under the film's opening line, clear of its words. */
+.play { position: absolute; left: 50%; top: 76%; width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--citron); box-shadow: 0 0 0 2px var(--citron); display: grid; place-items: center; }
+.play:hover { background: #2b2438; }
+.play svg { width: 30px; height: 30px; margin-left: 5px; }
+.play::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; box-shadow: 0 0 0 2px var(--citron); opacity: 0; animation: ring 1.6s ease-out 3; }
+.note { margin-top: 12px; opacity: 0.85; }
 .after-hero { padding-top: calc(var(--over) + clamp(48px, 6vw, 88px)); }
+
+/* The first stage has a sheet of its own, straight under the film. */
+.drive .head { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 5vw, 72px); align-items: end; margin-bottom: clamp(26px, 3.4vw, 44px); }
+.drive .win { box-shadow: 0 0 0 2px var(--ink), 0 34px 60px -22px rgba(21, 17, 29, 0.45); }
 
 /* The promise */
 .promise { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 5vw, 72px); align-items: end; }
@@ -208,7 +223,7 @@ footer .count { margin-top: 8px; }
 .out { display: inline-block; font-size: 11.5px; line-height: 24px; padding: 0 3px; margin-left: 3px; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.18em; }
 
 @media (max-width: 860px) {
-  .promise, .yours, .cli, .three, .open, .intro { grid-template-columns: 1fr; }
+  .promise, .yours, .cli, .three, .open, .intro, .drive .head { grid-template-columns: 1fr; }
   .pick span { display: none; }
   .tools summary { grid-template-columns: 1fr 28px; }
   .tools summary .line { grid-column: 1; grid-row: 2; }
@@ -220,7 +235,9 @@ footer .count { margin-top: 8px; }
   .top .btn { display: none; }
   /* The app's buttons are too small to press at this size, so the bar's button does it. */
   .hot, .up { display: none; }
-  .hero .rail { order: 3; flex-basis: 100%; flex-wrap: wrap; }
+  .drive .rail { order: 3; flex-basis: 100%; flex-wrap: wrap; }
+  .play { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .play svg { width: 24px; height: 24px; margin-left: 4px; }
   .go, .back { padding-top: 12px; padding-bottom: 12px; }
 }
 @media (max-width: 520px) {
@@ -230,18 +247,17 @@ footer .count { margin-top: 8px; }
   .sw button { width: 24px; height: 24px; }
   .sw { gap: 4px; }
   .say { font-size: 17px; }
-  .hero .say { min-height: 4.05em; }
+  .drive .say { min-height: 4.05em; }
   .rail { gap: 4px; }
   .rail li { font-size: 12.5px; padding: 4px 8px; }
-  .act { gap: 14px 16px; }
-  .act .btn { padding: 13px 20px; font-size: 17px; }
-  .act .small { flex: 1 1 8em; }
+  .act { gap: 12px 10px; }
+  .act .btn { padding: 13px 18px; font-size: 16px; }
   pre { font-size: 12px; padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .field { transition: none; }
-  .hot.ring::after { animation: none; }
+  .hot.ring::after, .play::after { animation: none; }
   .win picture, .win picture.on { transition: none; }
 }
 </style>
@@ -275,9 +291,30 @@ footer .count { margin-top: 8px; }
     <div class="under">
       <p class="lede">Cleanup, a disk map, a full uninstaller, updates and a live monitor in one native Mac app. It never deletes on its own: what it clears goes to the Bin.</p>
       <div class="act">
-        <a class="btn" href="https://github.com/Adi-debug-source/Immaculate">Follow on GitHub</a>
-        <p class="small"><b>In daily use now.</b><br>Out early 2027, for macOS 27.</p>
+        <a class="btn press watch" href="#film">Watch the film</a>
+        <a class="btn line" href="https://github.com/Adi-debug-source/Immaculate">Follow on GitHub</a>
+        <p class="small"><b>In daily use now.</b> Out early 2027, for macOS 27.</p>
       </div>
+    </div>
+    <figure class="film" id="film" aria-label="The film">
+      <div class="win screen">
+        <video controls playsinline preload="none" poster="media/film_poster.webp" width="1920" height="1080" aria-label="Immaculate, the film">
+          <source src="media/demo_720p.mp4" type="video/mp4" media="(max-width: 700px)">
+          <source src="media/demo_1440p.mp4" type="video/mp4" media="(min-width: 1200px) and (min-resolution: 2dppx)">
+          <source src="media/demo.mp4" type="video/mp4">
+        </video>
+        <button class="play" type="button" aria-label="Play the film" hidden><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 5 3.2z"/></svg></button>
+      </div>
+      <p class="small note">47 seconds, with sound. Made from the app's own screens, on sample data.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="sheet paper drive after-hero" id="drive">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h-m">Or press it<br>yourself.</h2>
+      <p class="lede">Three parts of this page work like the app, and this is the first. Press what the app would let you press: every step is a real capture, on sample data.</p>
     </div>
     <figure class="stage" id="clean" data-start="main" aria-label="Cleanup, step by step">
       <div class="bar">
@@ -295,12 +332,11 @@ footer .count { margin-top: 8px; }
         <picture data-s="back" data-f="review_back"><source media="(max-width: 640px)" srcset="media/shots/review_back_phone.webp" width="880" height="660"><img loading="lazy" src="media/shots/review_back_2200.webp" width="2200" height="1100" alt="The review again after Put Back: 3.3 GB and 27 items, every line ticked as it was."></picture>
         <button class="hot" type="button" tabindex="-1" aria-hidden="true" hidden></button>
       </div>
-      <p class="small note">Every picture here is the real interface, on sample data.</p>
     </figure>
   </div>
 </section>
 
-<section class="sheet ink after-hero" id="promise">
+<section class="sheet ink" id="promise">
   <div class="wrap">
     <div class="promise">
       <h2 class="h-m">It never deletes.<br>Only you can.</h2>
@@ -658,6 +694,22 @@ fonts.forEach(b => b.addEventListener("click", () => {
   tryOn.dataset.face = font;
   fitting();
 }));
+
+// The film. The page's own button and the disc on the poster both start it, with its sound,
+// since a press asked for it; from then on the player's own controls are there too.
+const film = document.querySelector(".screen video"), disc = document.querySelector(".play");
+film.controls = false;
+const filmSync = () => { disc.hidden = !film.paused && !film.ended; };
+const filmPlay = () => { film.controls = true; film.play().catch(filmSync); };
+["play", "pause", "ended"].forEach(n => film.addEventListener(n, filmSync));
+disc.onclick = filmPlay;
+document.querySelector(".watch").addEventListener("click", e => {
+  e.preventDefault();
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("film").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+  if (film.paused || film.ended) filmPlay();
+});
+filmSync();
 
 // The visit count. GoatCounter's script, served from this site, counts the visit, unless this
 // browser holds the flag "Don't count me" sets. The figure is read from GoatCounter's own counter,
