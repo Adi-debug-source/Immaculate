@@ -695,17 +695,38 @@ fonts.forEach(b => b.addEventListener("click", () => {
   fitting();
 }));
 
-// The film. The page's own button and the disc on the poster both start it, with its sound,
-// since a press asked for it; from then on the player's own controls are there too.
+// The film. Nothing starts it but a press: the page's own button or the disc on the poster, and
+// then it plays with its sound and the player's own controls are there too.
 const film = document.querySelector(".screen video"), disc = document.querySelector(".play");
 film.controls = false;
 const filmSync = () => { disc.hidden = !film.paused && !film.ended; };
 const filmPlay = () => { film.controls = true; film.play().catch(filmSync); };
 ["play", "pause", "ended"].forEach(n => film.addEventListener(n, filmSync));
 disc.onclick = filmPlay;
+// Scrolled out of sight while it plays, the film waits, and carries on from the same place once
+// it is back. A film someone paused themselves stays paused: away is true only while the page
+// is the one holding it.
+let away = false, settle = 0, due = false;
+const filmSeen = () => {
+  const r = film.getBoundingClientRect();
+  return (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
+};
+const filmApart = () => document.pictureInPictureElement === film || film.webkitPresentationMode === "picture-in-picture";
+const filmWatch = () => {
+  due = false;
+  const part = filmSeen();
+  if (away && part >= 0.5) { away = false; film.play().catch(filmSync); }
+  else if (!away && !film.paused && !film.ended && part < 0.35 && Date.now() > settle && !filmApart()) { away = true; film.pause(); }
+};
+const filmSoon = () => { if (!due) { due = true; requestAnimationFrame(filmWatch); } };
+addEventListener("scroll", filmSoon, { passive: true });
+addEventListener("resize", filmSoon);
+film.addEventListener("play", () => { away = false; });
 document.querySelector(".watch").addEventListener("click", e => {
   e.preventDefault();
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The page is on its way to the film, so a film still mostly out of sight is not made to wait.
+  settle = Date.now() + 1500;
   document.getElementById("film").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
   if (film.paused || film.ended) filmPlay();
 });
