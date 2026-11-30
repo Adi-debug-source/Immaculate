@@ -199,9 +199,13 @@ pre i { color: #a49cb9; font-style: normal; }
 .close { text-align: center; padding-bottom: clamp(48px, 6vw, 80px); }
 .close .btn { margin-top: clamp(24px, 3vw, 40px); }
 .close .small { margin-top: 16px; }
-/* The last line sits centred under the centred close. */
+/* The last lines sit centred under the centred close: who made it, then the visit count with its way out. */
 footer { margin-top: clamp(48px, 7vw, 96px); font-size: 14px; opacity: 0.8; }
 footer p { max-width: 72em; margin: 0 auto; text-wrap: balance; }
+footer .count { margin-top: 8px; }
+/* The smallest words on the page, with a pressable area still 24px high. A button that reads as a
+   link: as a link it could be opened in a new tab, where GoatCounter's script answers with an alert. */
+.out { display: inline-block; font-size: 11.5px; line-height: 24px; padding: 0 3px; margin-left: 3px; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.18em; }
 
 @media (max-width: 860px) {
   .promise, .yours, .cli, .three, .open, .intro { grid-template-columns: 1fr; }
@@ -515,6 +519,7 @@ footer p { max-width: 72em; margin: 0 auto; text-wrap: balance; }
     <p class="small">There is no download yet. Watch the repository to hear when there is.</p>
     <footer>
       <p>Made by Adi. Native SwiftUI for macOS 27. The source is private for now. <a href="fonts/BricolageGrotesque_OFL.txt">Bricolage Grotesque</a>, <a href="fonts/GeistMono_OFL.txt">Geist Mono</a> and <a href="fonts/OFL.txt">the app's six fonts</a> under the SIL Open Font License.</p>
+      <p class="count" hidden><span id="visits">Visits are counted</span> by GoatCounter with no cookies and no IP addresses kept. <button class="out" type="button">Don't count me</button></p>
     </footer>
   </div>
 </section>
@@ -654,6 +659,29 @@ fonts.forEach(b => b.addEventListener("click", () => {
   fitting();
 }));
 
+// The visit count. GoatCounter's script, served from this site, counts the visit, unless this
+// browser holds the flag "Don't count me" sets. The figure is read from GoatCounter's own counter,
+// and not at all for a visitor who asked not to be counted. Until a visit has been counted, or if
+// the figure cannot be read, the sentence says only that visits are counted.
+const visits = document.getElementById("visits"), out = document.querySelector(".out");
+let skip = false;
+try { skip = localStorage.getItem("skipgc") === "t"; } catch (e) {}
+if (!skip) fetch("https://immaculate.goatcounter.com/counter/TOTAL.json")
+  .then(r => r.ok ? r.json() : null)
+  .then(j => {
+    const n = j && String(j.count || "");
+    if (/[1-9]/.test(n)) visits.textContent = n + (n === "1" ? " visit so far, counted" : " visits so far, counted");
+  })
+  .catch(() => {});
+// The way out: the link says which way the flag is set, and changes only once the flag is stored.
+const outLabel = () => out.textContent = skip ? "Not counted. Count me again" : "Don't count me";
+out.addEventListener("click", () => {
+  try { skip ? localStorage.removeItem("skipgc") : localStorage.setItem("skipgc", "t"); skip = !skip; } catch (e) {}
+  outLabel();
+});
+outLabel();
+document.querySelector(".count").hidden = false;
+
 // One tool open at a time keeps the list a list. A stage shows where to press when its tool opens.
 const tools = document.querySelectorAll(".tools details");
 tools.forEach(d => d.addEventListener("toggle", () => {
@@ -663,5 +691,6 @@ tools.forEach(d => d.addEventListener("toggle", () => {
   if (stage) stage.pulse();
 }));
 </script>
+<script data-goatcounter="https://immaculate.goatcounter.com/count" async src="count.js"></script>
 </body>
 </html>
