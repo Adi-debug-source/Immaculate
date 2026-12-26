@@ -1,12 +1,28 @@
+<div align="center">
+
+<img src="docs/media/icon_180.png" alt="The Immaculate icon" width="96">
+
+<h1>Immaculate</h1>
+
+**A native Mac cleaner and system monitor that never loses your data.**
+
+It moves only what you tick to the Bin, with Put Back, and never deletes on its own.
+
+![status: early 2027](https://img.shields.io/badge/status-early%202027-7c5cd6)
+![macOS 27](https://img.shields.io/badge/macOS-27-5c6371)
+![Swift 6](https://img.shields.io/badge/Swift-6-5c6371)
+
+[Website](https://adi-debug-source.github.io/Immaculate/) · [Watch the film](https://adi-debug-source.github.io/Immaculate/#film)
+
+</div>
+
 <p align="center">
   <img src="docs/media/hero.webp" alt="Immaculate: tidy everything, lose nothing. The review screen, Space Lens and Monitor on a dark stage." width="100%">
 </p>
 
 Immaculate finds the junk, maps the space, uninstalls apps cleanly and watches the vitals, and never loses your data. It shows you every item, moves only what you tick to the Bin, and keeps Put Back. It never deletes on its own: only Empty Bin and thinning Time Machine snapshots are for good, and both ask first.
 
-macOS 27. Swift 6. Not yet released: early 2027. Source private for now.
-
-[Website](https://adi-debug-source.github.io/Immaculate/) · [Watch the film](https://adi-debug-source.github.io/Immaculate/#film)
+Not yet released: it is in daily use now and comes out in early 2027. The source is private for now.
 
 <p align="center">
   <img src="docs/media/demo.gif" alt="Cleanup scans, the review opens, 2.4 GB moves to the Bin and Put Back brings it home; then Space Lens, Updates and the menu bar panel." width="100%">
@@ -96,7 +112,7 @@ has no Put Back. There is no command to empty the Bin.
 
 ## How it is tested and built
 
-One self-test is the gate: 11,618 checks on throwaway fixture folders, run in a sandbox with the home folder fenced off and the network denied. Swift 6 and SwiftUI, no third-party code. Fonts under the [SIL Open Font Licence](docs/fonts).
+Every change has to pass one self-test, built round what would hurt: a file lost or put back wrongly, a wrong figure, or anything that runs or goes online without a press. It works on throwaway folders, in a sandbox with the home folder fenced off and the network denied. Swift 6 and SwiftUI, no third-party code. Fonts under the [SIL Open Font Licence](docs/fonts).
 
 ## What happens next
 
@@ -104,4 +120,6 @@ Now: in daily use, being refined. Early 2027: finished, and tested in full. Then
 
 ---
 
-Made by Adi-debug-source. Questions and ideas are welcome as an issue on this repository.
+Made by Aditya Kumar. Questions and ideas are welcome as an issue on this repository.
+
+Also by Aditya Kumar: [Tokenmeter](https://github.com/Adi-debug-source/tokenmeter), which shows what your AI coding would have cost at API rates, and [Bytemeter](https://github.com/Adi-debug-source/bytemeter), which counts every byte your Mac sends and receives.
